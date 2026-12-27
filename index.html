@@ -2,7 +2,9 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f6fb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>グループ決定ルーレット</title>
   <style>
     :root {
@@ -33,14 +35,21 @@
       background: radial-gradient(circle at top left, #eef2ff 0%, var(--bg) 45%, #f1f5f9 100%);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
       line-height: 1.5;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
     }
 
     .app {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(40px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
     }
 
     /* Header */
@@ -108,6 +117,9 @@
       font: inherit;
       cursor: pointer;
       border: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
       transition: transform 0.12s ease, background-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
     }
 
@@ -129,6 +141,7 @@
       border-radius: 10px;
       font-size: 0.88rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .btn-primary {
@@ -235,7 +248,7 @@
     }
 
     .count-btn {
-      padding: 12px 8px;
+      padding: 12px 6px;
       border-radius: 12px;
       border: 2px solid var(--border);
       background: var(--surface-alt);
@@ -245,10 +258,24 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
+      min-height: 60px;
     }
 
-    .count-btn span {
+    .count-btn .count-main {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1px;
+      white-space: nowrap;
+    }
+
+    .count-btn .count-unit {
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .count-btn .count-range {
       font-size: 0.72rem;
       font-weight: 600;
       color: var(--text-muted);
@@ -266,7 +293,7 @@
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
     }
 
-    .count-btn.active span {
+    .count-btn.active .count-range {
       color: var(--primary);
     }
 
@@ -677,6 +704,7 @@
       gap: 7px;
       max-height: 260px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding-right: 4px;
     }
 
@@ -746,29 +774,329 @@
       z-index: 50;
     }
 
-    /* Responsive */
+    /* Responsive: Tablet */
     @media (max-width: 860px) {
       .roulette-layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .wheel-stage {
+        max-width: min(82vw, 420px);
+      }
+    }
+
+    /* Responsive: Smartphone (Portrait) */
+    @media (max-width: 640px) {
+      :root {
+        --radius: 14px;
+      }
+
+      .app {
+        padding:
+          max(10px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom))
+          max(10px, env(safe-area-inset-left));
+      }
+
+      .header {
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        gap: 8px;
+      }
+
+      .brand {
+        gap: 9px;
+      }
+
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+      }
+
+      .brand-icon::after {
+        width: 9px;
+        height: 9px;
+      }
+
+      .brand h1 {
+        font-size: 1rem;
+      }
+
+      .brand p {
+        display: none;
+      }
+
+      .header-actions {
+        width: 100%;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+
+      .header-actions .btn {
+        flex: 1;
+        min-height: 38px;
+        padding: 7px 8px;
+        font-size: 0.78rem;
+        border-radius: 9px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      /* Setup view on mobile */
+      .section-title {
+        font-size: 0.96rem;
+      }
+
+      .section-desc {
+        font-size: 0.8rem;
+        margin-bottom: 12px;
+      }
+
+      .group-count-selector {
+        gap: 6px;
+        margin-bottom: 20px;
+      }
+
+      .count-btn {
+        padding: 8px 2px;
+        min-height: 54px;
+        font-size: 1.05rem;
+      }
+
+      .count-btn .count-unit {
+        font-size: 0.64rem;
+      }
+
+      .count-btn .count-range {
+        font-size: 0.68rem;
+      }
+
+      .bulk-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px;
+        font-size: 0.8rem;
+      }
+
+      .bulk-btns {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .bulk-pill {
+        padding: 8px 4px;
+        min-height: 36px;
+        font-size: 0.76rem;
+        text-align: center;
+      }
+
+      .group-size-list {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .group-size-item {
+        padding: 10px 12px;
+      }
+
+      .group-label {
+        font-size: 0.9rem;
+        gap: 8px;
+      }
+
+      .group-dot {
+        width: 26px;
+        height: 26px;
+        font-size: 0.84rem;
+      }
+
+      .size-pills {
+        gap: 6px;
+      }
+
+      .size-pill {
+        width: 40px;
+        height: 40px;
+        font-size: 0.95rem;
+        border-radius: 10px;
+      }
+
+      .setup-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding-top: 14px;
+      }
+
+      .total-summary {
+        text-align: center;
+        font-size: 0.9rem;
+      }
+
+      #createRouletteBtn {
+        width: 100%;
+        min-height: 52px;
+        font-size: 1.02rem !important;
+        border-radius: 14px;
+      }
+
+      /* Roulette view on mobile: fits cleanly within 1 viewport */
+      .wheel-card {
+        padding: 12px;
+      }
+
+      .wheel-status-bar {
+        margin-bottom: 8px;
+        gap: 6px;
+      }
+
+      .status-chip {
+        padding: 4px 10px;
+        font-size: 0.76rem;
+      }
+
+      .status-chip strong {
+        font-size: 0.88rem;
+      }
+
+      .phase-indicator {
+        font-size: 0.74rem;
+        padding: 4px 10px;
+        min-height: 26px;
+      }
+
+      .wheel-stage {
+        max-width: min(82vw, 40vh, 340px);
+        max-width: min(82vw, 40svh, 340px);
+        margin: 4px auto 10px;
+      }
+
+      .pointer-wrap {
+        top: -5px;
+      }
+
+      .pointer-svg {
+        width: 34px;
+        height: 38px;
+      }
+
+      .timer-track {
+        height: 5px;
+        margin-bottom: 10px;
+      }
+
+      .result-banner {
+        min-height: 58px;
+        padding: 9px 12px;
+        margin-bottom: 10px;
+        gap: 10px;
+        border-radius: 12px;
+      }
+
+      .result-badge {
+        width: 38px;
+        height: 38px;
+        font-size: 1.15rem;
+        border-radius: 10px;
+      }
+
+      .result-sub {
+        font-size: 0.72rem;
+      }
+
+      .result-main {
+        font-size: 1.08rem;
+      }
+
+      .btn-spin {
+        max-width: 100%;
+        min-height: 52px;
+        padding: 13px 20px;
+        font-size: 1.05rem;
+      }
+
+      .helper-note {
+        font-size: 0.72rem;
+      }
+
+      /* Side panels on mobile */
+      .side-panel {
+        gap: 12px;
+      }
+
+      .group-progress-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .group-progress-card {
+        padding: 9px 10px;
+      }
+
+      .gp-top {
+        margin-bottom: 6px;
+        gap: 4px;
+      }
+
+      .gp-name {
+        font-size: 0.82rem;
+        gap: 6px;
+      }
+
+      .gp-count {
+        font-size: 0.74rem;
+        white-space: nowrap;
+      }
+
+      .gp-slots {
+        gap: 4px;
+      }
+
+      .gp-slot {
+        height: 22px;
+        min-width: 28px;
+        padding: 0 5px;
+        font-size: 0.68rem;
+      }
+
+      .history-list {
+        max-height: 220px;
+      }
+
+      .history-item {
+        padding: 7px 10px;
+        font-size: 0.82rem;
+      }
+    }
+
+    /* Very narrow smartphones (<= 360px) */
+    @media (max-width: 360px) {
+      .size-pill {
+        width: 35px;
+        height: 36px;
+        font-size: 0.88rem;
+      }
+      .group-progress-list {
         grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 520px) {
-      .app {
-        padding: 12px 10px 28px;
+    /* Smartphone Landscape */
+    @media (max-height: 520px) and (min-width: 560px) {
+      .roulette-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 0.9fr);
+        gap: 14px;
       }
-      .card {
-        padding: 16px;
-      }
-      .group-count-selector {
-        gap: 6px;
-      }
-      .count-btn {
-        padding: 10px 4px;
-        font-size: 0.92rem;
-      }
-      .group-size-list {
-        grid-template-columns: 1fr;
+      .wheel-stage {
+        max-width: min(44vw, 58svh, 290px);
       }
     }
   </style>
@@ -788,7 +1116,7 @@
 
       <div class="header-actions">
         <button id="soundToggleBtn" class="btn btn-ghost" type="button" aria-pressed="true">
-          🔊 効果音: ON
+          🔊 音: ON
         </button>
         <button id="retrySameBtn" class="btn btn-ghost hidden" type="button" title="今のグループ設定のまま盤面を初期状態に戻します">
           ↺ 盤面リセット
@@ -882,7 +1210,10 @@
           <button id="spinBtn" class="btn-spin" type="button">
             ルーレットを回す
           </button>
-          <p class="helper-note">最初の2秒は高速回転、残り4秒でゆっくり減速して6秒後に停止します</p>
+          <button id="quickRetryBtn" class="btn btn-ghost hidden" type="button" style="width: 100%; max-width: 320px; min-height: 44px; border-radius: 999px;">
+            ↺ 同じ設定でもう一度回す
+          </button>
+          <p class="helper-note">最初の2秒は高速回転、残り4秒で減速して6秒後に停止</p>
         </div>
       </section>
 
@@ -974,6 +1305,8 @@
       const initialCountEl = document.getElementById('initialCount');
       const resultBanner = document.getElementById('resultBanner');
       const spinBtn = document.getElementById('spinBtn');
+      const quickRetryBtn = document.getElementById('quickRetryBtn');
+      const wheelStage = wheelCanvas.parentElement;
 
       const groupProgressList = document.getElementById('groupProgressList');
       const completedRatio = document.getElementById('completedRatio');
@@ -1143,7 +1476,7 @@
           btn.setAttribute('role', 'radio');
           btn.setAttribute('aria-checked', String(state.groupCount === n));
           const endLetter = GROUP_META[n - 1].id;
-          btn.innerHTML = `${n}グループ<span>A〜${endLetter}</span>`;
+          btn.innerHTML = `<span class="count-main">${n}<span class="count-unit">組</span></span><span class="count-range">A〜${endLetter}</span>`;
           btn.addEventListener('click', () => {
             state.groupCount = n;
             renderSetup();
@@ -1303,19 +1636,24 @@
       }
 
       // ===== Wheel Rendering =====
+      function getDpr() {
+        return Math.min(window.devicePixelRatio || 1, 3);
+      }
+
       function resizeWheelCanvas() {
         const stage = wheelCanvas.parentElement;
         if (!stage) return;
         const rect = stage.getBoundingClientRect();
-        const size = Math.max(240, Math.floor(rect.width));
-        const dpr = window.devicePixelRatio || 1;
+        if (!rect.width) return;
+        const size = Math.max(160, Math.floor(rect.width));
+        const dpr = getDpr();
         wheelCanvas.width = Math.floor(size * dpr);
         wheelCanvas.height = Math.floor(size * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       function drawWheel() {
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = getDpr();
         const size = wheelCanvas.width / dpr;
         if (!size) return;
 
@@ -1633,18 +1971,21 @@
         remainingCountEl.textContent = String(logicalRemaining);
         initialCountEl.textContent = String(state.initialTotal);
 
-        // Spin button state
+        // Spin button & quick retry state
         if (state.isSpinning) {
           spinBtn.disabled = true;
           spinBtn.textContent = '回転中…';
+          quickRetryBtn.classList.add('hidden');
         } else if (logicalRemaining === 0) {
           spinBtn.disabled = true;
           spinBtn.textContent = 'すべて決定しました';
+          quickRetryBtn.classList.remove('hidden');
         } else {
           spinBtn.disabled = false;
           spinBtn.textContent = state.history.length === 0
             ? 'ルーレットを回す'
             : `次の人を回す（残り ${logicalRemaining} コマ）`;
+          quickRetryBtn.classList.add('hidden');
         }
 
         // Group progress cards
@@ -1735,11 +2076,15 @@
       soundToggleBtn.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         soundToggleBtn.setAttribute('aria-pressed', String(state.soundEnabled));
-        soundToggleBtn.textContent = state.soundEnabled ? '🔊 効果音: ON' : '🔇 効果音: OFF';
+        soundToggleBtn.textContent = state.soundEnabled ? '🔊 音: ON' : '🔇 音: OFF';
       });
 
       retrySameBtn.addEventListener('click', () => {
         // Instantly reset the wheel with the same group configuration (works even mid-spin)
+        initRouletteSession();
+      });
+
+      quickRetryBtn.addEventListener('click', () => {
         initRouletteSession();
       });
 
@@ -1754,6 +2099,16 @@
         }
       });
 
+      if (typeof ResizeObserver !== 'undefined' && wheelStage) {
+        const ro = new ResizeObserver(() => {
+          if (state.mode === 'roulette') {
+            resizeWheelCanvas();
+            drawWheel();
+          }
+        });
+        ro.observe(wheelStage);
+      }
+
       window.addEventListener('resize', () => {
         if (state.mode === 'roulette') {
           resizeWheelCanvas();
@@ -1762,6 +2117,15 @@
         if (confettiParticles.length > 0) {
           resizeConfetti();
         }
+      });
+
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+          if (state.mode === 'roulette') {
+            resizeWheelCanvas();
+            drawWheel();
+          }
+        }, 120);
       });
 
       // ===== Initial Render =====
