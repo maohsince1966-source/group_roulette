@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>グループ決定ルーレット</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.14);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: radial-gradient(circle at top left, #eef2ff 0%, var(--bg) 45%, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: conic-gradient(#ef4444 0 60deg, #f59e0b 60deg 120deg, #10b981 120deg 180deg, #3b82f6 180deg 240deg, #8b5cf6 240deg 300deg, #ec4899 300deg 360deg);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 3px #fff, 0 4px 10px rgba(79, 70, 229, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-icon::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, background-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #eef2f7;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .btn-spin {
+      width: 100%;
+      max-width: 320px;
+      padding: 15px 28px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #fff;
+      box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.55);
+      letter-spacing: 0.04em;
+    }
+
+    .btn-spin:hover:not(:disabled) {
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+      box-shadow: 0 16px 28px -8px rgba(79, 70, 229, 0.65);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Setup View */
+    .setup-container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .section-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .group-count-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .count-btn {
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .count-btn span {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .count-btn:hover {
+      border-color: #c7d2fe;
+      background: #f5f7ff;
+    }
+
+    .count-btn.active {
+      border-color: var(--primary);
+      background: #eef2ff;
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+    }
+
+    .count-btn.active span {
+      color: var(--primary);
+    }
+
+    .bulk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.84rem;
+    }
+
+    .bulk-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bulk-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .bulk-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .group-size-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .group-size-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      gap: 10px;
+    }
+
+    .group-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .group-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .size-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .size-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .size-pill:hover {
+      border-color: #94a3b8;
+    }
+
+    .size-pill.active {
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+    }
+
+    .setup-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .total-summary {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .total-summary strong {
+      font-size: 1.35rem;
+      color: var(--text);
+      margin: 0 3px;
+    }
+
+    /* Roulette Main View */
+    .roulette-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .wheel-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wheel-status-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .status-chip strong {
+      color: var(--primary);
+      font-size: 0.98rem;
+    }
+
+    .phase-indicator {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .phase-indicator.fast {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .phase-indicator.slow {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .phase-indicator.done {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      margin: 8px auto 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pointer-wrap {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.28));
+    }
+
+    .pointer-svg {
+      display: block;
+      transform-origin: 50% 10px;
+      transition: transform 0.05s linear;
+    }
+
+    .timer-track {
+      width: 100%;
+      max-width: 360px;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b 0%, #f59e0b 33.3%, #4f46e5 33.3%, #10b981 100%);
+      border-radius: 999px;
+      transition: width 0.04s linear;
+    }
+
+    .result-banner {
+      width: 100%;
+      min-height: 74px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .result-banner.highlight {
+      transform: scale(1.02);
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.22);
+    }
+
+    .result-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .result-text {
+      text-align: left;
+    }
+
+    .result-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .result-main {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .wheel-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .helper-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Side Panel */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .group-progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .group-progress-card {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .group-progress-card.just-won {
+      background: #fff;
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.16);
+    }
+
+    .group-progress-card.full {
+      opacity: 0.72;
+    }
+
+    .gp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .gp-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .gp-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .gp-count strong {
+      color: var(--text);
+    }
+
+    .gp-slots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .gp-slot {
+      height: 24px;
+      min-width: 34px;
+      padding: 0 7px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #cbd5e1;
+      color: #94a3b8;
+      background: #fff;
+    }
+
+    .gp-slot.filled {
+      border-style: solid;
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 18px 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+    }
+
+    .history-order {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      min-width: 44px;
+    }
+
+    .history-pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    .history-rem {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Confetti canvas overlay */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .roulette-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 12px 10px 28px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .group-count-selector {
+        gap: 6px;
+      }
+      .count-btn {
+        padding: 10px 4px;
+        font-size: 0.92rem;
+      }
+      .group-size-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"></div>
+        <div>
+          <h1>グループ決定ルーレット</h1>
+          <p>A〜Fグループ・定員枠に合わせて公平に抽選</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundToggleBtn" class="btn btn-ghost" type="button" aria-pressed="true">
+          🔊 効果音: ON
+        </button>
+        <button id="retrySameBtn" class="btn btn-ghost hidden" type="button" title="今のグループ設定のまま盤面を初期状態に戻します">
+          ↺ 盤面リセット
+        </button>
+        <button id="fullResetBtn" class="btn btn-danger-outline" type="button" title="最初から設定をやり直します">
+          ✕ リセット
+        </button>
+      </div>
+    </header>
+
+    <!-- STEP 1: Setup View -->
+    <main id="setupView" class="setup-container">
+      <section class="card">
+        <h2 class="section-title">
+          <span class="step-badge">1</span>
+          グループ数を選ぶ（2〜6グループ）
+        </h2>
+        <p class="section-desc">使用するグループの数を選択してください。グループ名は A〜F が自動で割り当てられます。</p>
+
+        <div id="groupCountSelector" class="group-count-selector" role="radiogroup" aria-label="グループ数">
+          <!-- Generated by JS -->
+        </div>
+
+        <h2 class="section-title">
+          <span class="step-badge">2</span>
+          グループごとの人数を設定する（2〜5名）
+        </h2>
+        <p class="section-desc">設定した人数の合計枠でルーレットを作成します。止まった枠は1つずつ消去されます。</p>
+
+        <div class="bulk-row">
+          <span>全員同じ人数に一括設定：</span>
+          <div class="bulk-btns">
+            <button type="button" class="bulk-pill" data-bulk="2">すべて2名</button>
+            <button type="button" class="bulk-pill" data-bulk="3">すべて3名</button>
+            <button type="button" class="bulk-pill" data-bulk="4">すべて4名</button>
+            <button type="button" class="bulk-pill" data-bulk="5">すべて5名</button>
+          </div>
+        </div>
+
+        <div id="groupSizeList" class="group-size-list">
+          <!-- Generated by JS -->
+        </div>
+
+        <div class="setup-footer">
+          <div class="total-summary">
+            ルーレット総枠数：<strong id="totalSlotsDisplay">9</strong>コマ
+          </div>
+          <button id="createRouletteBtn" class="btn btn-primary" type="button" style="padding: 12px 24px; font-size: 0.98rem;">
+            ルーレットを作成する →
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- STEP 2: Roulette View -->
+    <main id="rouletteView" class="roulette-layout hidden">
+      <section class="card wheel-card">
+        <div class="wheel-status-bar">
+          <div class="status-chip">
+            残りコマ数：<strong id="remainingCount">0</strong> / <span id="initialCount">0</span>
+          </div>
+          <div id="phaseIndicator" class="phase-indicator">
+            スタートを押してください
+          </div>
+        </div>
+
+        <div class="wheel-stage">
+          <div class="pointer-wrap" aria-hidden="true">
+            <svg id="pointerSvg" class="pointer-svg" width="42" height="46" viewBox="0 0 42 46" fill="none">
+              <path d="M21 44L5 12C3.5 9 5.7 5 9.1 5H32.9C36.3 5 38.5 9 37 12L21 44Z" fill="#0f172a" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="21" cy="14" r="4.5" fill="#ffffff"/>
+            </svg>
+          </div>
+          <canvas id="wheelCanvas" width="900" height="900"></canvas>
+        </div>
+
+        <div class="timer-track" aria-hidden="true">
+          <div id="timerBar" class="timer-bar"></div>
+        </div>
+
+        <div id="resultBanner" class="result-banner" aria-live="polite">
+          <div class="result-text" style="text-align: center;">
+            <div class="result-sub">抽選結果</div>
+            <div class="result-main" style="font-size: 1rem; color: var(--text-muted); font-weight: 700;">
+              ボタンを押してルーレットを回してください
+            </div>
+          </div>
+        </div>
+
+        <div class="wheel-controls">
+          <button id="spinBtn" class="btn-spin" type="button">
+            ルーレットを回す
+          </button>
+          <p class="helper-note">最初の2秒は高速回転、残り4秒でゆっくり減速して6秒後に停止します</p>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="card">
+          <div class="panel-header">
+            <h2 class="panel-title">グループ別 決定状況</h2>
+            <span id="completedRatio" style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">0 / 0名</span>
+          </div>
+          <div id="groupProgressList" class="group-progress-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="panel-header">
+            <h2 class="panel-title">抽選履歴</h2>
+            <span id="historyCount" style="font-size: 0.8rem; color: var(--text-muted);">0件</span>
+          </div>
+          <div id="historyList" class="history-list">
+            <div class="history-empty">まだ抽選結果はありません</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ===== Constants =====
+      const GROUP_META = [
+        { id: 'A', name: 'Aグループ', color: '#ef4444', light: '#fef2f2', border: '#fecaca' },
+        { id: 'B', name: 'Bグループ', color: '#3b82f6', light: '#eff6ff', border: '#bfdbfe' },
+        { id: 'C', name: 'Cグループ', color: '#10b981', light: '#ecfdf5', border: '#a7f3d0' },
+        { id: 'D', name: 'Dグループ', color: '#f59e0b', light: '#fffbeb', border: '#fde68a' },
+        { id: 'E', name: 'Eグループ', color: '#8b5cf6', light: '#f5f3ff', border: '#ddd6fe' },
+        { id: 'F', name: 'Fグループ', color: '#ec4899', light: '#fdf2f8', border: '#fbcfe8' },
+      ];
+
+      const MIN_GROUPS = 2;
+      const MAX_GROUPS = 6;
+      const MIN_MEMBERS = 2;
+      const MAX_MEMBERS = 5;
+
+      // Timing specification: 2s fast rotation + 4s smooth deceleration = 6s total
+      const FAST_DURATION_MS = 2000;
+      const SLOW_DURATION_MS = 4000;
+      const TOTAL_DURATION_MS = FAST_DURATION_MS + SLOW_DURATION_MS;
+      const DECEL_POWER = 2.4; // Smooth deceleration curve
+
+      // ===== State =====
+      const state = {
+        mode: 'setup', // 'setup' | 'roulette'
+        groupCount: 3,
+        groupSizes: [3, 3, 3, 3, 3, 3], // index 0..5 for A..F
+        soundEnabled: true,
+
+        // Roulette runtime state
+        slots: [], // array of { uid, groupIndex }
+        initialTotal: 0,
+        wheelAngle: 0, // radians
+        isSpinning: false,
+        pendingRemoveIndex: null, // slot index to remove after brief highlight or immediately on next spin
+        removeTimerId: null,
+        animFrameId: null,
+        history: [], // array of { order, groupIndex, remainingAfter }
+        assignedByGroup: [], // array of arrays of order numbers
+        lastWonGroupIndex: null,
+      };
+
+      // ===== DOM Elements =====
+      const setupView = document.getElementById('setupView');
+      const rouletteView = document.getElementById('rouletteView');
+      const groupCountSelector = document.getElementById('groupCountSelector');
+      const groupSizeList = document.getElementById('groupSizeList');
+      const totalSlotsDisplay = document.getElementById('totalSlotsDisplay');
+      const createRouletteBtn = document.getElementById('createRouletteBtn');
+
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const retrySameBtn = document.getElementById('retrySameBtn');
+      const fullResetBtn = document.getElementById('fullResetBtn');
+
+      const wheelCanvas = document.getElementById('wheelCanvas');
+      const ctx = wheelCanvas.getContext('2d');
+      const pointerSvg = document.getElementById('pointerSvg');
+      const timerBar = document.getElementById('timerBar');
+      const phaseIndicator = document.getElementById('phaseIndicator');
+      const remainingCountEl = document.getElementById('remainingCount');
+      const initialCountEl = document.getElementById('initialCount');
+      const resultBanner = document.getElementById('resultBanner');
+      const spinBtn = document.getElementById('spinBtn');
+
+      const groupProgressList = document.getElementById('groupProgressList');
+      const completedRatio = document.getElementById('completedRatio');
+      const historyList = document.getElementById('historyList');
+      const historyCount = document.getElementById('historyCount');
+
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+
+      // ===== Web Audio (Zero External Dependency) =====
+      let audioCtx = null;
+      let lastTickTimeMs = 0;
+
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTick(velocityRatio = 0.5) {
+        const nowMs = performance.now();
+        if (nowMs - lastTickTimeMs < 45) return;
+        lastTickTimeMs = nowMs;
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(680 + velocityRatio * 260, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.032);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+
+      function playWinChime() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const base = ac.currentTime;
+        notes.forEach((freq, i) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          const start = base + i * 0.075;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.11, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.36);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.38);
+        });
+      }
+
+      // ===== Confetti Effect =====
+      let confettiParticles = [];
+      let confettiFrameId = null;
+
+      function resizeConfetti() {
+        const dpr = window.devicePixelRatio || 1;
+        confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+        confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function launchConfetti(primaryColor) {
+        resizeConfetti();
+        const cx = window.innerWidth * 0.5;
+        const cy = window.innerHeight * 0.35;
+        const colors = [primaryColor, '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+        for (let i = 0; i < 42; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 7;
+          confettiParticles.push({
+            x: cx + (Math.random() - 0.5) * 140,
+            y: cy + (Math.random() - 0.5) * 60,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4,
+            size: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            color: colors[i % colors.length],
+            life: 1,
+          });
+        }
+        if (!confettiFrameId) {
+          confettiFrameId = requestAnimationFrame(stepConfetti);
+        }
+      }
+
+      function stepConfetti() {
+        confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        confettiParticles = confettiParticles.filter((p) => p.life > 0.02);
+        for (const p of confettiParticles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.life -= 0.016;
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(0, p.life);
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          confettiCtx.restore();
+        }
+        if (confettiParticles.length > 0) {
+          confettiFrameId = requestAnimationFrame(stepConfetti);
+        } else {
+          confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          confettiFrameId = null;
+        }
+      }
+
+      // ===== Helpers =====
+      function normalizeAngle(rad) {
+        const twoPi = Math.PI * 2;
+        return ((rad % twoPi) + twoPi) % twoPi;
+      }
+
+      function getCurrentSlotIndexAtPointer(angle, slotCount) {
+        if (slotCount <= 0) return -1;
+        const sliceAngle = (Math.PI * 2) / slotCount;
+        const rel = normalizeAngle(-Math.PI / 2 - angle);
+        return Math.floor(rel / sliceAngle) % slotCount;
+      }
+
+      function buildInterleavedSlots(groupCount, groupSizes) {
+        // Interleave slots evenly (e.g., A, B, C, A, B, C, A, B) so same groups are spread nicely
+        const slots = [];
+        const remaining = groupSizes.slice(0, groupCount);
+        const maxSize = Math.max(...remaining);
+        let uid = 1;
+        for (let round = 0; round < maxSize; round++) {
+          for (let g = 0; g < groupCount; g++) {
+            if (round < remaining[g]) {
+              slots.push({ uid: uid++, groupIndex: g });
+            }
+          }
+        }
+        return slots;
+      }
+
+      // ===== Setup UI Rendering =====
+      function renderSetup() {
+        // Group count buttons (2..6)
+        groupCountSelector.innerHTML = '';
+        for (let n = MIN_GROUPS; n <= MAX_GROUPS; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'count-btn' + (state.groupCount === n ? ' active' : '');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(state.groupCount === n));
+          const endLetter = GROUP_META[n - 1].id;
+          btn.innerHTML = `${n}グループ<span>A〜${endLetter}</span>`;
+          btn.addEventListener('click', () => {
+            state.groupCount = n;
+            renderSetup();
+          });
+          groupCountSelector.appendChild(btn);
+        }
+
+        // Per-group member size cards (2..5)
+        groupSizeList.innerHTML = '';
+        let total = 0;
+        for (let i = 0; i < state.groupCount; i++) {
+          const meta = GROUP_META[i];
+          const size = state.groupSizes[i];
+          total += size;
+
+          const item = document.createElement('div');
+          item.className = 'group-size-item';
+
+          const label = document.createElement('div');
+          label.className = 'group-label';
+          label.innerHTML = `<span class="group-dot" style="background:${meta.color}">${meta.id}</span>${meta.name}`;
+
+          const pills = document.createElement('div');
+          pills.className = 'size-pills';
+          for (let m = MIN_MEMBERS; m <= MAX_MEMBERS; m++) {
+            const p = document.createElement('button');
+            p.type = 'button';
+            p.className = 'size-pill' + (size === m ? ' active' : '');
+            if (size === m) {
+              p.style.background = meta.color;
+            }
+            p.textContent = `${m}`;
+            p.setAttribute('aria-label', `${meta.name} ${m}名`);
+            p.addEventListener('click', () => {
+              state.groupSizes[i] = m;
+              renderSetup();
+            });
+            pills.appendChild(p);
+          }
+
+          item.appendChild(label);
+          item.appendChild(pills);
+          groupSizeList.appendChild(item);
+        }
+
+        totalSlotsDisplay.textContent = String(total);
+      }
+
+      // ===== Roulette Lifecycle =====
+      function clearConfetti() {
+        confettiParticles = [];
+        if (confettiFrameId !== null) {
+          cancelAnimationFrame(confettiFrameId);
+          confettiFrameId = null;
+        }
+        confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+
+      function cancelActiveAnimations() {
+        if (state.animFrameId !== null) {
+          cancelAnimationFrame(state.animFrameId);
+          state.animFrameId = null;
+        }
+        if (state.removeTimerId !== null) {
+          clearTimeout(state.removeTimerId);
+          state.removeTimerId = null;
+        }
+        clearConfetti();
+        state.isSpinning = false;
+        pointerSvg.style.transform = 'rotate(0deg)';
+      }
+
+      function initRouletteSession() {
+        cancelActiveAnimations();
+        state.mode = 'roulette';
+        state.slots = buildInterleavedSlots(state.groupCount, state.groupSizes);
+        state.initialTotal = state.slots.length;
+        state.wheelAngle = 0;
+        state.pendingRemoveIndex = null;
+        state.history = [];
+        state.assignedByGroup = Array.from({ length: state.groupCount }, () => []);
+        state.lastWonGroupIndex = null;
+
+        setupView.classList.add('hidden');
+        rouletteView.classList.remove('hidden');
+        retrySameBtn.classList.remove('hidden');
+
+        timerBar.style.width = '0%';
+        setPhase('ready', 'スタートを押してください');
+        resetResultBanner();
+        updateRouletteUI();
+        resizeWheelCanvas();
+        drawWheel();
+      }
+
+      function resetToSetup() {
+        cancelActiveAnimations();
+        state.mode = 'setup';
+        state.pendingRemoveIndex = null;
+        rouletteView.classList.add('hidden');
+        retrySameBtn.classList.add('hidden');
+        setupView.classList.remove('hidden');
+        renderSetup();
+      }
+
+      function setPhase(kind, text) {
+        phaseIndicator.className = 'phase-indicator';
+        if (kind === 'fast') phaseIndicator.classList.add('fast');
+        else if (kind === 'slow') phaseIndicator.classList.add('slow');
+        else if (kind === 'done') phaseIndicator.classList.add('done');
+        phaseIndicator.textContent = text;
+      }
+
+      function resetResultBanner() {
+        resultBanner.className = 'result-banner';
+        resultBanner.style.background = '';
+        resultBanner.style.borderColor = '';
+        resultBanner.innerHTML = `
+          <div class="result-text" style="text-align: center;">
+            <div class="result-sub">抽選結果</div>
+            <div class="result-main" style="font-size: 1rem; color: var(--text-muted); font-weight: 700;">
+              ボタンを押してルーレットを回してください
+            </div>
+          </div>
+        `;
+      }
+
+      function showWinBanner(order, groupIndex, remainingAfter) {
+        const meta = GROUP_META[groupIndex];
+        resultBanner.className = 'result-banner highlight';
+        resultBanner.style.background = meta.light;
+        resultBanner.style.borderColor = meta.border;
+        const suffix = remainingAfter === 0
+          ? 'すべてのグループ決定が完了しました！'
+          : `この枠を消去します（次は残り ${remainingAfter} コマ）`;
+        resultBanner.innerHTML = `
+          <div class="result-badge" style="background: ${meta.color};">${meta.id}</div>
+          <div class="result-text">
+            <div class="result-sub">第 ${order} 回目の結果</div>
+            <div class="result-main" style="color: ${meta.color};">${meta.name} に決定！</div>
+            <div class="result-sub" style="margin-top: 2px;">${suffix}</div>
+          </div>
+        `;
+      }
+
+      function flushPendingRemoval() {
+        if (state.removeTimerId !== null) {
+          clearTimeout(state.removeTimerId);
+          state.removeTimerId = null;
+        }
+        if (state.pendingRemoveIndex !== null) {
+          state.slots.splice(state.pendingRemoveIndex, 1);
+          state.pendingRemoveIndex = null;
+          updateRouletteUI();
+          drawWheel();
+        }
+      }
+
+      // ===== Wheel Rendering =====
+      function resizeWheelCanvas() {
+        const stage = wheelCanvas.parentElement;
+        if (!stage) return;
+        const rect = stage.getBoundingClientRect();
+        const size = Math.max(240, Math.floor(rect.width));
+        const dpr = window.devicePixelRatio || 1;
+        wheelCanvas.width = Math.floor(size * dpr);
+        wheelCanvas.height = Math.floor(size * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawWheel() {
+        const dpr = window.devicePixelRatio || 1;
+        const size = wheelCanvas.width / dpr;
+        if (!size) return;
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const outerR = size * 0.455;
+        const rimWidth = Math.max(8, size * 0.024);
+        const r = outerR - rimWidth;
+
+        ctx.clearRect(0, 0, size, size);
+
+        // Soft drop shadow behind wheel
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.restore();
+
+        // Outer metallic/dark rim
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+
+        const n = state.slots.length;
+
+        if (n === 0) {
+          // All finished state
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#ecfdf5';
+          ctx.fill();
+
+          ctx.fillStyle = '#059669';
+          ctx.font = `900 ${Math.round(size * 0.08)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('決定完了！', cx, cy - size * 0.03);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = `700 ${Math.round(size * 0.036)}px sans-serif`;
+          ctx.fillText('リセットしてもう一度回せます', cx, cy + size * 0.055);
+          return;
+        }
+
+        const sliceAngle = (Math.PI * 2) / n;
+
+        // Draw each slice
+        for (let i = 0; i < n; i++) {
+          const slot = state.slots[i];
+          const meta = GROUP_META[slot.groupIndex];
+          const start = state.wheelAngle + i * sliceAngle;
+          const end = start + sliceAngle;
+          const isHighlighted = state.pendingRemoveIndex === i;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, end);
+          ctx.closePath();
+          ctx.fillStyle = meta.color;
+          ctx.fill();
+
+          // Subtle depth radial sheen
+          const grad = ctx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
+          grad.addColorStop(0, 'rgba(255,255,255,0.16)');
+          grad.addColorStop(0.7, 'rgba(255,255,255,0)');
+          grad.addColorStop(1, 'rgba(0,0,0,0.12)');
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Highlight winning slice before removal
+          if (isHighlighted) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, start, end);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+            ctx.fill();
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Divider lines
+          if (n > 1) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(start) * r, cy + Math.sin(start) * r);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = n > 20 ? 1.5 : 2.2;
+            ctx.stroke();
+          }
+
+          // Label inside slice
+          const mid = start + sliceAngle / 2;
+          const labelRadius = n === 1 ? 0 : r * (n > 18 ? 0.74 : 0.66);
+          const lx = cx + Math.cos(mid) * labelRadius;
+          const ly = cy + Math.sin(mid) * labelRadius;
+
+          ctx.save();
+          ctx.translate(lx, ly);
+          if (n > 1) {
+            ctx.rotate(mid + Math.PI / 2);
+          } else {
+            ctx.rotate(state.wheelAngle);
+          }
+
+          const fontSize = n === 1
+            ? Math.round(size * 0.14)
+            : n <= 6
+              ? Math.round(size * 0.075)
+              : n <= 12
+                ? Math.round(size * 0.056)
+                : n <= 20
+                  ? Math.round(size * 0.042)
+                  : Math.round(size * 0.033);
+
+          ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+          ctx.shadowBlur = 4;
+          ctx.fillText(n === 1 ? `${meta.id}グループ` : meta.id, 0, 0);
+          ctx.restore();
+        }
+
+        // Rim pegs (around wheel so rotation is always visually clear, even on the last 1 slot)
+        const pegCount = n > 1 ? n : 12;
+        const pegStep = (Math.PI * 2) / pegCount;
+        for (let i = 0; i < pegCount; i++) {
+          const pegAngle = state.wheelAngle + i * pegStep;
+          const px = cx + Math.cos(pegAngle) * (r + rimWidth * 0.5);
+          const py = cy + Math.sin(pegAngle) * (r + rimWidth * 0.5);
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(2.2, rimWidth * 0.24), 0, Math.PI * 2);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+        }
+
+        // Center hub cap (only when n > 1 so single-slice text stays legible)
+        if (n > 1) {
+          const hubR = Math.max(22, size * 0.082);
+          ctx.beginPath();
+          ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.25)';
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#1e293b';
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `800 ${Math.round(hubR * 0.52)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${n}`, cx, cy);
+        }
+      }
+
+      // ===== Spin Mechanics (Exact 6s: 2s Fast + 4s Deceleration) =====
+      function startSpin() {
+        if (state.isSpinning) return;
+
+        // If previous winning slot is still awaiting visual removal, remove it immediately now
+        flushPendingRemoval();
+
+        const n = state.slots.length;
+        if (n === 0) return;
+
+        ensureAudio();
+        state.isSpinning = true;
+        updateRouletteUI();
+
+        // Pick winning slot uniformly at random from remaining slots
+        const targetIndex = Math.floor(Math.random() * n);
+        const sliceAngle = (Math.PI * 2) / n;
+        // Stop comfortably inside the slice (20%..80%) so it's never ambiguous on a border
+        const offsetRatio = 0.2 + Math.random() * 0.6;
+        const targetRel = (targetIndex + offsetRatio) * sliceAngle;
+
+        const startAngle = state.wheelAngle;
+        const finalMod = normalizeAngle(-Math.PI / 2 - targetRel);
+        const currentMod = normalizeAngle(startAngle);
+        const deltaMod = normalizeAngle(finalMod - currentMod);
+
+        // 8 to 10 full rotations + exact offset => strong fast speed in first 2s, smooth 4s decel
+        const fullSpins = 8 + Math.floor(Math.random() * 3);
+        const totalDelta = fullSpins * Math.PI * 2 + deltaMod;
+
+        // Angular velocity profile:
+        //   t in [0, T1]: w(t) = w0  (constant fast speed for first 2 seconds)
+        //   t in (T1, T1+T2]: w(t) = w0 * (1 - (t - T1)/T2)^p  (smooth deceleration for remaining 4 seconds)
+        // Integral over [0, 6]: totalDelta = w0 * (T1 + T2 / (p + 1))
+        const T1 = FAST_DURATION_MS / 1000;
+        const T2 = SLOW_DURATION_MS / 1000;
+        const w0 = totalDelta / (T1 + T2 / (DECEL_POWER + 1));
+
+        const startTime = performance.now();
+        let lastSlotIndex = getCurrentSlotIndexAtPointer(startAngle, n);
+        let pointerKick = 0;
+
+        setPhase('fast', '高速回転中…（残り 6.0 秒）');
+
+        function step(now) {
+          const elapsedMs = now - startTime;
+          const clampedMs = Math.min(elapsedMs, TOTAL_DURATION_MS);
+          const t = clampedMs / 1000;
+
+          let deltaAngle;
+          let speedRatio;
+
+          if (t <= T1) {
+            deltaAngle = w0 * t;
+            speedRatio = 1;
+            const remSec = Math.max(0, (TOTAL_DURATION_MS - clampedMs) / 1000);
+            setPhase('fast', `高速回転中…（残り ${remSec.toFixed(1)} 秒）`);
+          } else {
+            const u = (t - T1) / T2; // 0..1
+            const decelProgress = 1 - Math.pow(1 - u, DECEL_POWER + 1);
+            deltaAngle = w0 * T1 + w0 * (T2 / (DECEL_POWER + 1)) * decelProgress;
+            speedRatio = Math.pow(1 - u, DECEL_POWER);
+            const remSec = Math.max(0, (TOTAL_DURATION_MS - clampedMs) / 1000);
+            setPhase('slow', `減速中…（残り ${remSec.toFixed(1)} 秒）`);
+          }
+
+          state.wheelAngle = startAngle + deltaAngle;
+          timerBar.style.width = `${(clampedMs / TOTAL_DURATION_MS) * 100}%`;
+
+          // Detect boundary crossing for tick sound & pointer flick
+          if (n > 1) {
+            const currentIndex = getCurrentSlotIndexAtPointer(state.wheelAngle, n);
+            if (currentIndex !== lastSlotIndex) {
+              lastSlotIndex = currentIndex;
+              playTick(speedRatio);
+              pointerKick = Math.min(26, 10 + speedRatio * 18);
+            }
+          }
+
+          pointerKick *= 0.72;
+          pointerSvg.style.transform = `rotate(${-pointerKick.toFixed(1)}deg)`;
+
+          drawWheel();
+
+          if (elapsedMs < TOTAL_DURATION_MS) {
+            state.animFrameId = requestAnimationFrame(step);
+          } else {
+            // Exact final stop at 6.00s
+            state.wheelAngle = startAngle + totalDelta;
+            state.animFrameId = null;
+            state.isSpinning = false;
+            pointerSvg.style.transform = 'rotate(0deg)';
+            timerBar.style.width = '100%';
+            onSpinComplete(targetIndex);
+          }
+        }
+
+        state.animFrameId = requestAnimationFrame(step);
+      }
+
+      function onSpinComplete(wonSlotIndex) {
+        const wonSlot = state.slots[wonSlotIndex];
+        if (!wonSlot) return;
+
+        const groupIndex = wonSlot.groupIndex;
+        const order = state.history.length + 1;
+        const remainingAfter = state.slots.length - 1;
+
+        state.history.unshift({ order, groupIndex, remainingAfter });
+        state.assignedByGroup[groupIndex].push(order);
+        state.lastWonGroupIndex = groupIndex;
+        state.pendingRemoveIndex = wonSlotIndex;
+
+        playWinChime();
+        launchConfetti(GROUP_META[groupIndex].color);
+
+        showWinBanner(order, groupIndex, remainingAfter);
+        setPhase('done', `${GROUP_META[groupIndex].name} に決定！`);
+        updateRouletteUI();
+        drawWheel();
+
+        // Highlight winning slice briefly (1.2s), then remove it so the next spin has 1 fewer slot
+        state.removeTimerId = setTimeout(() => {
+          state.removeTimerId = null;
+          if (state.pendingRemoveIndex !== null) {
+            state.slots.splice(state.pendingRemoveIndex, 1);
+            state.pendingRemoveIndex = null;
+            timerBar.style.width = '0%';
+            if (state.slots.length === 0) {
+              setPhase('done', '全グループの決定が完了しました');
+            } else {
+              setPhase('ready', `残り ${state.slots.length} コマ（次を回せます）`);
+            }
+            updateRouletteUI();
+            drawWheel();
+          }
+        }, 1200);
+      }
+
+      // ===== Side Panel & Controls Update =====
+      function updateRouletteUI() {
+        const logicalRemaining = state.pendingRemoveIndex !== null
+          ? state.slots.length - 1
+          : state.slots.length;
+
+        remainingCountEl.textContent = String(logicalRemaining);
+        initialCountEl.textContent = String(state.initialTotal);
+
+        // Spin button state
+        if (state.isSpinning) {
+          spinBtn.disabled = true;
+          spinBtn.textContent = '回転中…';
+        } else if (logicalRemaining === 0) {
+          spinBtn.disabled = true;
+          spinBtn.textContent = 'すべて決定しました';
+        } else {
+          spinBtn.disabled = false;
+          spinBtn.textContent = state.history.length === 0
+            ? 'ルーレットを回す'
+            : `次の人を回す（残り ${logicalRemaining} コマ）`;
+        }
+
+        // Group progress cards
+        const assignedTotal = state.history.length;
+        completedRatio.textContent = `${assignedTotal} / ${state.initialTotal}名`;
+
+        groupProgressList.innerHTML = '';
+        for (let g = 0; g < state.groupCount; g++) {
+          const meta = GROUP_META[g];
+          const capacity = state.groupSizes[g];
+          const members = state.assignedByGroup[g] || [];
+          const isFull = members.length >= capacity;
+          const isJustWon = state.lastWonGroupIndex === g;
+
+          const card = document.createElement('div');
+          card.className = 'group-progress-card'
+            + (isFull ? ' full' : '')
+            + (isJustWon ? ' just-won' : '');
+          if (isJustWon) {
+            card.style.borderColor = meta.color;
+          }
+
+          const slotsHtml = [];
+          for (let s = 0; s < capacity; s++) {
+            if (s < members.length) {
+              slotsHtml.push(
+                `<span class="gp-slot filled" style="background:${meta.color}">#${members[s]}</span>`
+              );
+            } else {
+              slotsHtml.push('<span class="gp-slot">空き</span>');
+            }
+          }
+
+          card.innerHTML = `
+            <div class="gp-top">
+              <div class="gp-name">
+                <span class="group-dot" style="width:22px;height:22px;font-size:0.78rem;background:${meta.color}">${meta.id}</span>
+                ${meta.name}
+              </div>
+              <div class="gp-count"><strong>${members.length}</strong> / ${capacity}名</div>
+            </div>
+            <div class="gp-slots">${slotsHtml.join('')}</div>
+          `;
+          groupProgressList.appendChild(card);
+        }
+
+        // History list
+        historyCount.textContent = `${state.history.length}件`;
+        if (state.history.length === 0) {
+          historyList.innerHTML = '<div class="history-empty">まだ抽選結果はありません</div>';
+        } else {
+          historyList.innerHTML = state.history
+            .map((h) => {
+              const meta = GROUP_META[h.groupIndex];
+              return `
+                <div class="history-item">
+                  <div class="history-left">
+                    <span class="history-order">${h.order}人目</span>
+                    <span class="history-pill" style="background:${meta.color}">${meta.name}</span>
+                  </div>
+                  <span class="history-rem">残り ${h.remainingAfter} コマ</span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      // ===== Event Listeners =====
+      document.querySelectorAll('[data-bulk]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.getAttribute('data-bulk'));
+          for (let i = 0; i < MAX_GROUPS; i++) {
+            state.groupSizes[i] = val;
+          }
+          renderSetup();
+        });
+      });
+
+      createRouletteBtn.addEventListener('click', () => {
+        initRouletteSession();
+      });
+
+      spinBtn.addEventListener('click', () => {
+        startSpin();
+      });
+
+      soundToggleBtn.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        soundToggleBtn.setAttribute('aria-pressed', String(state.soundEnabled));
+        soundToggleBtn.textContent = state.soundEnabled ? '🔊 効果音: ON' : '🔇 効果音: OFF';
+      });
+
+      retrySameBtn.addEventListener('click', () => {
+        // Instantly reset the wheel with the same group configuration (works even mid-spin)
+        initRouletteSession();
+      });
+
+      fullResetBtn.addEventListener('click', () => {
+        // Instantly reset back to initial setup (works anytime, including mid-spin)
+        if (state.mode === 'setup') {
+          state.groupCount = 3;
+          state.groupSizes = [3, 3, 3, 3, 3, 3];
+          renderSetup();
+        } else {
+          resetToSetup();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.mode === 'roulette') {
+          resizeWheelCanvas();
+          drawWheel();
+        }
+        if (confettiParticles.length > 0) {
+          resizeConfetti();
+        }
+      });
+
+      // ===== Initial Render =====
+      renderSetup();
+    })();
+  </script>
+</body>
+</html>
